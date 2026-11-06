@@ -375,8 +375,8 @@ async function handleExcelAudits(fileList) {
     usedIds[v].add(String(a.evalId));
   }));
 
-  const results = { retail: [], play: [], updated: 0, unmappedStores: new Set(), skipped: [] };
-  const seenInFile = new Set();
+  const results = { retail: [], play: [], updated: 0, unchanged: 0, keptHigher: 0, unmappedStores: new Set(), skipped: [] };
+  const seenInFile = new Map(); // vertical|store|date -> its record in results, so a repeat in the file can be compared
 
   for (const file of files) {
     let wb;
@@ -409,9 +409,7 @@ async function handleExcelAudits(fileList) {
         if (!codeMatch || !date || score === null) { results.skipped.push(`${rowLabel}: missing/unreadable store, date or total score — skipped`); return; }
         const storeCode = codeMatch[1];
         const auditKey = storeCode + "|" + date;
-        if (seenInFile.has(vertical + auditKey)) { results.skipped.push(`${rowLabel}: ${storeCode} on ${date} appears twice in the upload — kept the first, skipped this one`); return; }
-        seenInFile.add(vertical + auditKey);
-
+        const fileKey = vertical + "|" + auditKey;
         const sections = {};
         secCols.forEach(c => {
           const raw = r[c.i];
@@ -426,23 +424,45 @@ async function handleExcelAudits(fileList) {
         const meta = HMAI.storeMeta(storeCode, codeMatch[2].trim());
         if (meta.unmapped) results.unmappedStores.add(storeCode);
 
-        let evalId = existingByAuditKey[vertical].get(auditKey);
-        if (evalId !== undefined) { results.updated++; }
-        else {
-          let cand = r[iId] !== null && r[iId] !== undefined && r[iId] !== "" ? r[iId] : Date.now() + Math.floor(Math.random() * 1000);
-          let id = String(cand), n = 2;
-          while (usedIds[vertical].has(id)) id = cand + "_dup" + n++;
-          evalId = id === String(cand) ? cand : id;
-          usedIds[vertical].add(String(evalId));
+        // Same store + same date seen earlier in THIS file: keep the higher score.
+        if (seenInFile.has(fileKey)) {
+          const rec = seenInFile.get(fileKey);
+          if (score > rec.score) {
+            rec.score = score; rec.sections = sections;
+            if (!results[vertical].includes(rec)) { results[vertical].push(rec); results.updated++; }
+          }
+          results.skipped.push(`${rowLabel}: ${storeCode} on ${date} appears more than once in the upload — kept the higher score (${rec.score}%)`);
+          return;
         }
-        existingByAuditKey[vertical].set(auditKey, evalId);
+
         const prev = existingRecord[vertical].get(auditKey);
-        // Updating an audit already on file keeps its audit ID, wave label and
-        // any other details; only the date/score/sections come from the Excel.
-        results[vertical].push(Object.assign({ city: "", state: "" }, prev || {}, {
-          evalId, wave: typedWave || (prev && prev.wave) || "Excel Upload",
-          storeCode, storeName: meta.storeName || codeMatch[2].trim(), date, score, sections,
-        }));
+        if (prev) {
+          // Already on file. Same score -> nothing to do. Different score ->
+          // keep whichever is HIGHER. Either way it is never added as a new entry.
+          if (Number(prev.score) >= score) {
+            if (Number(prev.score) === score) results.unchanged++; else results.keptHigher++;
+            seenInFile.set(fileKey, Object.assign({}, prev));
+            return;
+          }
+          const rec = Object.assign({ city: "", state: "" }, prev, {
+            wave: typedWave || prev.wave || "Excel Upload",
+            storeName: meta.storeName || codeMatch[2].trim(), date, score, sections,
+          });
+          results.updated++;
+          seenInFile.set(fileKey, rec);
+          results[vertical].push(rec);
+          return;
+        }
+
+        let cand = r[iId] !== null && r[iId] !== undefined && r[iId] !== "" ? r[iId] : Date.now() + Math.floor(Math.random() * 1000);
+        let id = String(cand), n = 2;
+        while (usedIds[vertical].has(id)) id = cand + "_dup" + n++;
+        const evalId = id === String(cand) ? cand : id;
+        usedIds[vertical].add(String(evalId));
+        const rec = { evalId, wave: typedWave || "Excel Upload", storeCode, storeName: meta.storeName || codeMatch[2].trim(), date, score, sections, city: "", state: "" };
+        existingRecord[vertical].set(auditKey, rec);
+        seenInFile.set(fileKey, rec);
+        results[vertical].push(rec);
       });
     }
   }
@@ -466,10 +486,10 @@ async function handleExcelAudits(fileList) {
   const below80 = all.filter(r => r.score < 80);
   document.getElementById("pdfStatus").textContent = `${total} audit(s) loaded from ${files.length} file(s)`;
   let html = `<div class="card" style="margin-top:12px; background:var(--line-soft);">`;
-  html += `<p><strong>${results.retail.length}</strong> Retail and <strong>${results.play.length}</strong> Play audit(s) loaded (${total - results.updated} new, ${results.updated} updated in place).`;
+  html += `<p><strong>${results.retail.length}</strong> Retail and <strong>${results.play.length}</strong> Play audit(s) loaded (${total - results.updated} new, ${results.updated} existing audit(s) updated to a higher score).`;
   if (below80.length) html += ` <span class="tag warn">${below80.length} below 80</span> — will appear on <a href="cases.html" style="color:var(--hamleys-red); font-weight:700;">Cases</a>: ${below80.map(r => `${r.storeCode} ${r.date} (${r.score}%)`).join(", ")}.`;
   html += `</p><p class="small-muted" style="margin-top:8px;"><strong>Not live yet</strong> — this is a preview in your browser. Click <strong>Publish directly to GitHub</strong> below to make it live for everyone.</p>`;
-  if (results.updated) html += `<p class="small-muted" style="margin-top:8px;">↻ ${results.updated} row(s) matched a store + date already on file and updated that record (same audit ID), so no duplicates were created.</p>`;
+  if (results.unchanged || results.keptHigher || results.updated) html += `<p class="small-muted" style="margin-top:8px;">Already on file (same store + date, never added twice): ${results.unchanged} identical — left as is; ${results.keptHigher} had a lower score in the Excel — kept the existing higher score; ${results.updated} had a higher score in the Excel — updated to the higher score.</p>`;
   if (results.unmappedStores.size) html += `<p class="small-muted" style="margin-top:8px;">⚠ Store code(s) not in Base Store Data: ${Array.from(results.unmappedStores).join(", ")} — loaded, but shown as "Unmapped" until added in step 1.</p>`;
   if (results.skipped.length) html += `<div style="margin-top:10px;"><strong style="color:var(--hamleys-red);">${results.skipped.length} item(s) skipped:</strong><ul style="margin:6px 0 0 18px; padding:0;">${results.skipped.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
   html += `</div>`;
