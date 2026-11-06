@@ -6,7 +6,6 @@
 <title>Admin · Hamleys Mystery Audit Intelligence</title>
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 <div class="standalone-main">
@@ -60,13 +59,14 @@
     </div>
 
     <div class="card" style="margin-top:18px;">
-      <div class="section-head"><h3>3. Upload Audit PDF Reports</h3><span class="tag neutral" id="pdfStatus">No files parsed yet</span></div>
-      <p class="small-muted">Upload as many audit PDFs at once as you like (100+ is fine) — Retail and Play can be mixed together, each file is auto-detected by which section names it contains. We extract the overall + section scores and add each as a new audit record. Any store scoring below 80 automatically appears on the Cases page.</p>
+      <div class="section-head"><h3>3. Upload New Audits (Excel)</h3><span class="tag neutral" id="pdfStatus">No files parsed yet</span></div>
+      <p class="small-muted">Upload the vendor audit export (.xlsx) with as many audits as you like in one go — a "Hamleys Retail" sheet, a "Hamleys Play" sheet, or both in the same workbook. Each sheet is auto-detected as Retail or Play from its section columns. Needed columns: <strong>Location</strong> (e.g. "THM0 - Hamleys - Ardee Mall, Gurgaon"), <strong>Visit ID</strong>, <strong>Date</strong>, <strong>Total Score, %</strong> and one <strong>"&lt;section&gt; Score, %"</strong> column per section; extra columns are ignored. An audit for a store + date already on file updates that record instead of duplicating it. Any store scoring below 80 automatically appears on the Cases page.</p>
+      <div style="margin:10px 0;"><label class="small-muted" style="font-weight:700;">Wave label (optional, shown on Cohort)&nbsp;</label><input type="text" id="auditWave" placeholder="e.g. Wave - 8 (September - October 2026)" style="padding:6px 10px; border:1px solid var(--line); border-radius:8px; min-width:280px;"></div>
       <div class="upload-box" id="pdfDrop">
-        <div style="font-size:26px;">🧾</div>
-        <p>Drop audit PDFs here (select multiple), or</p>
-        <input type="file" id="pdfFile" accept=".pdf" multiple style="display:none;">
-        <button class="btn btn-navy btn-sm" onclick="document.getElementById('pdfFile').click()">Choose PDFs</button>
+        <div style="font-size:26px;">📊</div>
+        <p>Drop the audit Excel file(s) here, or</p>
+        <input type="file" id="pdfFile" accept=".xlsx,.xls" multiple style="display:none;">
+        <button class="btn btn-navy btn-sm" onclick="document.getElementById('pdfFile').click()">Choose Excel</button>
       </div>
       <div id="pdfProgress" style="display:none; margin-top:14px;">
         <div style="background:var(--line-soft); border-radius:8px; height:10px; overflow:hidden;">
@@ -138,11 +138,9 @@
 })();
 </script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
 async function boot() {
   await requireAccess("Admin — L&D Team Only");
-  renderStandaloneHeader("Admin", "Base store data, historical uploads & audit PDFs");
+  renderStandaloneHeader("Admin", "Base store data, historical uploads & new audits (Excel)");
   try {
     await HMAI.init();
   } catch (err) {
@@ -154,7 +152,7 @@ async function boot() {
 
   wireDrop("storeDrop", "storeFile", handleStoreFile);
   wireDrop("histDrop", "histFile", handleHistFile);
-  wireDrop("pdfDrop", "pdfFile", handlePdfFiles, true);
+  wireDrop("pdfDrop", "pdfFile", handleExcelAudits, true);
 }
 
 function updateTokenStatus() {
@@ -327,159 +325,130 @@ function detectVertical(sectionNames) {
   return playScore > retailScore ? "play" : "retail";
 }
 
-// Parses one PDF into a record + detected vertical. Does NOT save anything —
-// callers batch up records and save once per vertical for speed.
-async function parseAuditPdf(file) {
-  const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-  const page = await pdf.getPage(1);
-  const content = await page.getTextContent();
-  const text = content.items.map(i => i.str).join(" ");
-
-  const idMatch = text.match(/ID\s*#\s*(\d{5,})/);
-  const locMatch = text.match(/Location\s+Report Date\s+(.+?)\s+ID#/) || text.match(/Location\s+(Hamleys[^I]+?)\s*ID#/);
-  const codeMatch = text.match(/ID#\s*([A-Z0-9]{4})\b/);
-  const dateMatch = text.match(/Report Date\s+.*?(\d{1,2}\/\d{1,2}\/\d{2,4})/) || text.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/);
-
-  const sectionRegex = /([A-Z][A-Z .'\/-]{3,40})\s+(\d+)\/(\d+)\s+(\d+)\s*%/g;
-  const sections = {};       // name -> percent, for the section-wise display/matrix
-  const sectionPoints = {};  // name -> {act, pos}, for computing the true overall score
-  let m;
-  while ((m = sectionRegex.exec(text)) !== null) {
-    const name = m[1].trim();
-    if (/^(SECTIONAL|YOUR SCORE|QUESTION|SHOWING)/i.test(name)) continue;
-    if (!(name in sections)) {
-      sections[name] = parseInt(m[4], 10);
-      sectionPoints[name] = { act: parseInt(m[2], 10), pos: parseInt(m[3], 10) };
-    }
+// ---- New audits: Excel upload ------------------------------------------------
+// Reads the vendor "responses" export (one sheet per vertical, e.g. "Hamleys
+// Retail" / "Hamleys Play"). Columns are found BY HEADER NAME, so extra columns
+// (Start Time, End Time, ...) and column order don't matter:
+//   Location ("CODE - Hamleys - Store Name"), Visit ID, Date, Total Score, %,
+//   and one "<section> Score, %" column per section.
+// Nothing is saved to GitHub from here — it goes into this browser's preview
+// store; "Publish" below is what makes it live.
+function cellToIsoDate(v) {
+  if (v instanceof Date) {
+    const d = new Date(v.getTime() + 12 * 3600 * 1000); // guard against timezone shifts
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   }
-  // The report's real "Overall" is total points scored ÷ total points
-  // possible across all sections — NOT an average of the section
-  // percentages (sections have different point totals, so a plain average
-  // silently under- or over-states the true score whenever they're
-  // unequal — verified against a real report where this made a 13-point
-  // difference: 30% our old way vs. the report's actual 43%).
-  const pointTotals = Object.values(sectionPoints);
-  const sumAct = pointTotals.reduce((s, p) => s + p.act, 0);
-  const sumPos = pointTotals.reduce((s, p) => s + p.pos, 0);
-  const overall = sumPos > 0 ? Math.round((sumAct / sumPos) * 100) : null;
-
-  const storeCode = codeMatch ? codeMatch[1] : "UNKNOWN";
-  const storeName = HMAI.storeMeta(storeCode).storeName || (locMatch ? locMatch[1].trim() : "Unknown Store");
-  let dateStr = new Date().toISOString().slice(0,10);
-  if (dateMatch) {
-    const parts = dateMatch[1].split("/");
-    if (parts.length === 3) {
-      let [mo, da, yr] = parts;
-      if (yr.length === 2) yr = "20" + yr;
-      dateStr = `${yr}-${mo.padStart(2,"0")}-${da.padStart(2,"0")}`;
-    }
+  if (typeof v === "number") { // Excel serial date
+    const d = new Date(Math.round((v - 25569) * 86400 * 1000));
+    return d.toISOString().slice(0, 10);
   }
-
-  const vertical = detectVertical(Object.keys(sections));
-  const record = {
-    evalId: idMatch ? parseInt(idMatch[1], 10) : (Date.now() + Math.floor(Math.random()*1000)),
-    wave: "PDF Upload", storeCode, storeName, date: dateStr,
-    score: overall !== null ? overall : 0, sections, city: "", state: "",
-    sourceFile: file.name,
-  };
-  return { record, vertical, sectionCount: Object.keys(sections).length, fileName: file.name };
+  const t = String(v || "").trim();
+  let m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); // dd/mm/yyyy (India format)
+  if (m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  return null;
 }
 
-async function handlePdfFiles(fileList) {
+function cellToPercent(v) {
+  if (v === null || v === undefined) return null;
+  const n = typeof v === "number" ? v : parseFloat(String(v).replace("%", "").trim());
+  return isNaN(n) ? null : Math.round(n);
+}
+
+async function handleExcelAudits(fileList) {
   const files = Array.from(fileList);
   if (!files.length) return;
-
-  document.getElementById("pdfProgress").style.display = "block";
+  const prog = document.getElementById("pdfProgress");
+  prog.style.display = "block";
+  document.getElementById("pdfProgressBar").style.width = "10%";
+  document.getElementById("pdfProgressText").textContent = "Reading workbook(s)…";
   document.getElementById("pdfPreview").innerHTML = "";
-  const bar = document.getElementById("pdfProgressBar");
-  const progressText = document.getElementById("pdfProgressText");
+  const typedWave = (document.getElementById("auditWave").value || "").trim();
 
-  const results = { retail: [], play: [], undetected: [], failed: [] };
-  let idCollisions = 0;
-  let updatedExisting = 0;
-  let updatedByFileName = 0;
-
-  // Three layers of protection, applied in order:
-  // 1. Same FILE NAME dedup — if a PDF with this exact file name was
-  //    uploaded before, treat this as a correction/re-upload of that same
-  //    report and overwrite it in place, even if the date or score inside
-  //    it changed. This is checked first since a file name match is the
-  //    clearest signal "this is the same audit," and takes priority over
-  //    the auto-detected date.
-  // 2. Same-audit dedup, keyed by store + date, for files with no matching
-  //    name but the same real-world audit (store, date) already on file.
-  // 3. evalId collision guard, for whatever's left, so two genuinely
-  //    different audits can never silently overwrite each other in storage
-  //    just because their extracted/fallback report IDs happened to match.
-  const existingByFileName = { retail: new Map(), play: new Map() };
   const existingByAuditKey = { retail: new Map(), play: new Map() };
-  ["retail", "play"].forEach(v => {
-    HMAI.audits(v).forEach(a => {
-      existingByAuditKey[v].set(a.storeCode + "|" + a.date, a.evalId);
-      if (a.sourceFile) existingByFileName[v].set(a.sourceFile, a.evalId);
-    });
-  });
-  const usedIds = {
-    retail: new Set(HMAI.audits("retail").map(a => String(a.evalId))),
-    play: new Set(HMAI.audits("play").map(a => String(a.evalId))),
-  };
-  function assignUniqueEvalId(vertical, candidateId) {
-    let id = String(candidateId);
-    if (!usedIds[vertical].has(id)) { usedIds[vertical].add(id); return candidateId; }
-    idCollisions++;
-    let n = 2;
-    while (usedIds[vertical].has(id + "_dup" + n)) n++;
-    id = id + "_dup" + n;
-    usedIds[vertical].add(id);
-    return id;
-  }
+  const usedIds = { retail: new Set(), play: new Set() };
+  const existingRecord = { retail: new Map(), play: new Map() };
+  ["retail", "play"].forEach(v => HMAI.audits(v).forEach(a => {
+    existingByAuditKey[v].set(a.storeCode + "|" + a.date, a.evalId);
+    existingRecord[v].set(a.storeCode + "|" + a.date, a);
+    usedIds[v].add(String(a.evalId));
+  }));
 
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    progressText.textContent = `Processing ${i+1} of ${files.length}: ${file.name}`;
-    bar.style.width = Math.round(((i) / files.length) * 100) + "%";
-    try {
-      const { record, vertical, sectionCount, fileName } = await parseAuditPdf(file);
-      if (!vertical) {
-        results.undetected.push({ fileName, reason: sectionCount ? "found sections but couldn't tell Retail vs Play" : "no section scores found — check PDF format" });
-      } else {
-        const byNameId = existingByFileName[vertical].get(record.sourceFile);
-        const auditKey = record.storeCode + "|" + record.date;
-        if (byNameId !== undefined) {
-          // Same file name as a previous upload — always an update, never
-          // a duplicate, regardless of what the date/score inside says now.
-          record.evalId = byNameId;
-          updatedByFileName++;
-        } else {
-          const existingId = existingByAuditKey[vertical].get(auditKey);
-          if (existingId !== undefined) {
-            // Same store, same date, already on file — treat this as an
-            // update to that record (e.g. a re-upload or a corrected PDF),
-            // not a new one.
-            record.evalId = existingId;
-            updatedExisting++;
-          } else {
-            record.evalId = assignUniqueEvalId(vertical, record.evalId);
-          }
-        }
-        existingByFileName[vertical].set(record.sourceFile, record.evalId);
-        existingByAuditKey[vertical].set(auditKey, record.evalId);
-        results[vertical].push(record);
+  const results = { retail: [], play: [], updated: 0, unmappedStores: new Set(), skipped: [] };
+  const seenInFile = new Set();
+
+  for (const file of files) {
+    let wb;
+    try { wb = await readWorkbook(file); }
+    catch (err) { results.skipped.push(`${file.name}: couldn't be read as Excel (${err.message || "unknown error"})`); continue; }
+
+    for (const sheetName of wb.SheetNames) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: true, defval: null });
+      if (!rows.length) continue;
+      const header = rows[0].map(h => String(h === null ? "" : h).trim());
+      const col = name => header.findIndex(h => h.toLowerCase() === name.toLowerCase());
+      const iLoc = col("Location"), iId = col("Visit ID"), iDate = col("Date");
+      const iTotal = header.findIndex(h => /^total score/i.test(h));
+      const secCols = header.map((h, i) => ({ h, i })).filter(x => /\sScore,?\s*%$/i.test(x.h) && x.i !== iTotal)
+        .map(x => ({ i: x.i, name: x.h.replace(/\s*Score,?\s*%$/i, "").trim() }));
+      if (iLoc < 0 || iDate < 0 || iTotal < 0 || !secCols.length) {
+        results.skipped.push(`${file.name} › "${sheetName}": not an audit sheet (needs Location, Date, Total Score and section score columns) — skipped`);
+        continue;
       }
-    } catch (err) {
-      results.failed.push({ fileName: file.name, reason: err.message || "couldn't read PDF" });
-    }
-    // Yield to the browser so the progress bar actually repaints between files.
-    await new Promise(r => setTimeout(r, 0));
-  }
-  bar.style.width = "100%";
-  progressText.textContent = `Done — processed ${files.length} file(s).`;
+      const vertical = detectVertical(secCols.map(c => c.name));
+      if (!vertical) { results.skipped.push(`${file.name} › "${sheetName}": couldn't tell Retail from Play from the section names — skipped`); continue; }
 
-  // Save once per vertical (not once per file) — much faster for 100+ PDFs.
-  // Records are merged by evalId: anything reusing an existing evalId (a
-  // same-store-same-date match above) replaces that record in place;
-  // everything else is appended as new.
+      rows.slice(1).forEach((r, idx) => {
+        if (!r || !r[iLoc]) return;
+        const rowLabel = `${file.name} › ${sheetName} › row ${idx + 2}`;
+        const loc = String(r[iLoc]).trim();
+        const codeMatch = loc.match(/^([A-Z0-9]{3,5})\s*-\s*(.+)$/);
+        const date = cellToIsoDate(r[iDate]);
+        const score = cellToPercent(r[iTotal]);
+        if (!codeMatch || !date || score === null) { results.skipped.push(`${rowLabel}: missing/unreadable store, date or total score — skipped`); return; }
+        const storeCode = codeMatch[1];
+        const auditKey = storeCode + "|" + date;
+        if (seenInFile.has(vertical + auditKey)) { results.skipped.push(`${rowLabel}: ${storeCode} on ${date} appears twice in the upload — kept the first, skipped this one`); return; }
+        seenInFile.add(vertical + auditKey);
+
+        const sections = {};
+        secCols.forEach(c => {
+          const raw = r[c.i];
+          // The vendor export writes "0" (text) or leaves the cell blank for a
+          // section that wasn't applicable; real scores are numbers. Real
+          // numeric zeros are kept as 0.
+          const pct = (raw === null || raw === "" || raw === "0" || raw === " NA") ? null : cellToPercent(raw);
+          const key = vertical === "play" ? c.name.replace(/^[A-Z]\s-\s/, "") : c.name;
+          sections[key] = pct === null ? "NA" : pct;
+        });
+
+        const meta = HMAI.storeMeta(storeCode, codeMatch[2].trim());
+        if (meta.unmapped) results.unmappedStores.add(storeCode);
+
+        let evalId = existingByAuditKey[vertical].get(auditKey);
+        if (evalId !== undefined) { results.updated++; }
+        else {
+          let cand = r[iId] !== null && r[iId] !== undefined && r[iId] !== "" ? r[iId] : Date.now() + Math.floor(Math.random() * 1000);
+          let id = String(cand), n = 2;
+          while (usedIds[vertical].has(id)) id = cand + "_dup" + n++;
+          evalId = id === String(cand) ? cand : id;
+          usedIds[vertical].add(String(evalId));
+        }
+        existingByAuditKey[vertical].set(auditKey, evalId);
+        const prev = existingRecord[vertical].get(auditKey);
+        // Updating an audit already on file keeps its audit ID, wave label and
+        // any other details; only the date/score/sections come from the Excel.
+        results[vertical].push(Object.assign({ city: "", state: "" }, prev || {}, {
+          evalId, wave: typedWave || (prev && prev.wave) || "Excel Upload",
+          storeCode, storeName: meta.storeName || codeMatch[2].trim(), date, score, sections,
+        }));
+      });
+    }
+  }
+  document.getElementById("pdfProgressBar").style.width = "100%";
+  document.getElementById("pdfProgressText").textContent = "Done.";
+
   ["retail", "play"].forEach(v => {
     if (!results[v].length) return;
     const key = v === "play" ? HMAI.LS_KEYS.play : HMAI.LS_KEYS.retail;
@@ -488,37 +457,25 @@ async function handlePdfFiles(fileList) {
     results[v].forEach(record => byId.set(String(record.evalId), record));
     HMAI.saveOverride(key, Array.from(byId.values()));
   });
-
   await HMAI.init();
   await HMAI.syncCasesFromAudits();
   refreshCounts();
 
-  const below80 = [...results.retail, ...results.play].filter(r => r.score < 80).length;
-  document.getElementById("pdfStatus").textContent = `${results.retail.length + results.play.length} audit(s) loaded from ${files.length} file(s)`;
-
+  const total = results.retail.length + results.play.length;
+  const all = [...results.retail, ...results.play];
+  const below80 = all.filter(r => r.score < 80);
+  document.getElementById("pdfStatus").textContent = `${total} audit(s) loaded from ${files.length} file(s)`;
   let html = `<div class="card" style="margin-top:12px; background:var(--line-soft);">`;
-  html += `<p><strong>${results.retail.length}</strong> Retail audit(s) and <strong>${results.play.length}</strong> Play audit(s) added.`;
-  if (below80) html += ` <span class="tag warn">${below80} below 80</span> — these will appear on <a href="cases.html" style="color:var(--hamleys-red); font-weight:700;">Cases</a>.`;
-  html += `</p>`;
-  if (results.undetected.length) {
-    html += `<div style="margin-top:10px;"><strong style="color:var(--hamleys-red);">${results.undetected.length} file(s) couldn't be auto-detected as Retail or Play:</strong><ul style="margin:6px 0 0 18px; padding:0;">`;
-    html += results.undetected.map(u => `<li>${u.fileName} — ${u.reason}</li>`).join("");
-    html += `</ul><p class="small-muted">These were skipped entirely — nothing was added for them.</p></div>`;
-  }
-  if (results.failed.length) {
-    html += `<div style="margin-top:10px;"><strong style="color:var(--hamleys-red);">${results.failed.length} file(s) failed to parse:</strong><ul style="margin:6px 0 0 18px; padding:0;">`;
-    html += results.failed.map(f => `<li>${f.fileName} — ${f.reason}</li>`).join("");
-    html += `</ul></div>`;
-  }
-  if (updatedExisting) {
-    html += `<p class="small-muted" style="margin-top:10px;">↻ ${updatedExisting} file(s) matched a store+date already on file and updated that existing record — no duplicates created.</p>`;
-  }
-  if (idCollisions) {
-    html += `<p class="small-muted" style="margin-top:10px;">ℹ ${idCollisions} file(s) shared a report ID with another audit already in the system — each was still kept as a separate record with an adjusted internal ID, nothing was overwritten.</p>`;
-  }
+  html += `<p><strong>${results.retail.length}</strong> Retail and <strong>${results.play.length}</strong> Play audit(s) loaded (${total - results.updated} new, ${results.updated} updated in place).`;
+  if (below80.length) html += ` <span class="tag warn">${below80.length} below 80</span> — will appear on <a href="cases.html" style="color:var(--hamleys-red); font-weight:700;">Cases</a>: ${below80.map(r => `${r.storeCode} ${r.date} (${r.score}%)`).join(", ")}.`;
+  html += `</p><p class="small-muted" style="margin-top:8px;"><strong>Not live yet</strong> — this is a preview in your browser. Click <strong>Publish directly to GitHub</strong> below to make it live for everyone.</p>`;
+  if (results.updated) html += `<p class="small-muted" style="margin-top:8px;">↻ ${results.updated} row(s) matched a store + date already on file and updated that record (same audit ID), so no duplicates were created.</p>`;
+  if (results.unmappedStores.size) html += `<p class="small-muted" style="margin-top:8px;">⚠ Store code(s) not in Base Store Data: ${Array.from(results.unmappedStores).join(", ")} — loaded, but shown as "Unmapped" until added in step 1.</p>`;
+  if (results.skipped.length) html += `<div style="margin-top:10px;"><strong style="color:var(--hamleys-red);">${results.skipped.length} item(s) skipped:</strong><ul style="margin:6px 0 0 18px; padding:0;">${results.skipped.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
   html += `</div>`;
   document.getElementById("pdfPreview").innerHTML = html;
-  toast(`${results.retail.length + results.play.length} audits loaded from ${files.length} files`);
+  document.getElementById("pdfFile").value = "";
+  toast(`${total} audits loaded from ${files.length} file(s)`);
 }
 
 function exportDataset() {
