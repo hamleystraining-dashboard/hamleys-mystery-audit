@@ -12473,14 +12473,14 @@
   "storeCode": "THI2",
   "storeName": "Hamleys - ICC, Pune",
   "date": "2026-10-10",
-  "score": 88,
+  "score": 91,
   "sections": {
    "H - HAMLEYS FIRST IMPRESSION": 90,
    "A - APPROACHING RIGHT": 100,
    "M - MEETING THY NEEDS": 100,
    "L - LOST IN DEMOS": "NA",
    "E - ENGAGING TILL EXPERIENCE": 67,
-   "Y - YOU COME FIRST": 50,
+   "Y - YOU COME FIRST": 100,
    "S - SEEING THEM OFF": 100
   },
   "city": "",
@@ -13271,13 +13271,13 @@
   "storeCode": "THS6",
   "storeName": "Ham. Golden Icon",
   "date": "2026-09-23",
-  "score": 87,
+  "score": 97,
   "sections": {
-   "H - HAMLEYS FIRST IMPRESSION": 90,
+   "H - HAMLEYS FIRST IMPRESSION": 100,
    "A - APPROACHING RIGHT": 100,
    "M - MEETING THY NEEDS": 100,
    "L - LOST IN DEMOS": "NA",
-   "E - ENGAGING TILL EXPERIENCE": 43,
+   "E - ENGAGING TILL EXPERIENCE": 100,
    "Y - YOU COME FIRST": 71,
    "S - SEEING THEM OFF": 100
   },
@@ -13678,6 +13678,519 @@
    "L - LOST IN DEMOS": 100,
    "E - ENGAGING TILL EXPERIENCE": 100,
    "Y - YOU COME FIRST": 87,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900001,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THP7",
+  "storeName": "Wave Mall - Jammu",
+  "date": "2026-10-29",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900002,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THS8",
+  "storeName": "Gaur City - Noida",
+  "date": "2026-10-26",
+  "score": 95,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 90,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 94,
+   "L - LOST IN DEMOS": "NA",
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900003,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TJU3",
+  "storeName": "GSM Mall - Hyd",
+  "date": "2026-10-25",
+  "score": 69,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 83,
+   "A - APPROACHING RIGHT": "NA",
+   "M - MEETING THY NEEDS": 56,
+   "L - LOST IN DEMOS": "NA",
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 70,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900004,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THI5",
+  "storeName": "Hamleys - Siligur",
+  "date": "2026-10-24",
+  "score": 94,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 83,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": "NA"
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900005,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T7UJ",
+  "storeName": "T1 Arrival - Chennai",
+  "date": "2026-10-22",
+  "score": 93,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 90,
+   "A - APPROACHING RIGHT": 88,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 80,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900006,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T3AA",
+  "storeName": "Ham - Rajkot",
+  "date": "2026-10-21",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900007,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TJU6",
+  "storeName": "Palsssio Mall -  Lucknow",
+  "date": "2026-10-19",
+  "score": 71,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 83,
+   "A - APPROACHING RIGHT": "NA",
+   "M - MEETING THY NEEDS": 45,
+   "L - LOST IN DEMOS": "NA",
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900008,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THM2",
+  "storeName": "Zaquare Kanpur",
+  "date": "2026-10-18",
+  "score": 92,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 97,
+   "A - APPROACHING RIGHT": 57,
+   "M - MEETING THY NEEDS": 94,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 83,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900009,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TL6O",
+  "storeName": "Ham.Irisbrdway",
+  "date": "2026-10-16",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900010,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T38E",
+  "storeName": "Hamleys - Lulu Mall, Lucknow",
+  "date": "2026-10-15",
+  "score": 81,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 83,
+   "A - APPROACHING RIGHT": 40,
+   "M - MEETING THY NEEDS": 83,
+   "L - LOST IN DEMOS": "NA",
+   "E - ENGAGING TILL EXPERIENCE": 71,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900011,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TBAV",
+  "storeName": "Ham.Lakeshore Hyd",
+  "date": "2026-10-15",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900012,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TZ8A",
+  "storeName": "Hamleys- Dehradun",
+  "date": "2026-10-14",
+  "score": 93,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 83,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 94,
+   "L - LOST IN DEMOS": "NA",
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900013,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THJ2",
+  "storeName": "Hamleys - Oberoi, Goregaon",
+  "date": "2026-10-14",
+  "score": 81,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 90,
+   "A - APPROACHING RIGHT": "NA",
+   "M - MEETING THY NEEDS": 94,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 77,
+   "S - SEEING THEM OFF": "NA"
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900014,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T6AA",
+  "storeName": "Ham -  Prozone, Aurangabad",
+  "date": "2026-10-14",
+  "score": 92,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 83,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 87,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900015,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TBDE",
+  "storeName": "Hamleys - DLF Summit Plaza, Gurugram",
+  "date": "2026-10-13",
+  "score": 99,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 94,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900016,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T2UO",
+  "storeName": "Hamleys - Mall of Millenium, Pune",
+  "date": "2026-10-13",
+  "score": 96,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 94,
+   "L - LOST IN DEMOS": "NA",
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 50,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900017,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TBIM",
+  "storeName": "Ham.ZoraMall",
+  "date": "2026-10-13",
+  "score": 98,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 71,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900018,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TY7V",
+  "storeName": "Hilite mall - Calicut",
+  "date": "2026-10-13",
+  "score": 99,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 94,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900019,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "TM1H",
+  "storeName": "Pacific Mall",
+  "date": "2026-10-12",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900020,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T9F6",
+  "storeName": "Hamleys - Akshay Park, Hubli",
+  "date": "2026-10-12",
+  "score": 98,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 89,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900021,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T42A",
+  "storeName": "Lulu Mall Trivandrum",
+  "date": "2026-10-10",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900022,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THQ2",
+  "storeName": "Nexus Centre City - Mys",
+  "date": "2026-10-10",
+  "score": 88,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 79,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 83,
+   "L - LOST IN DEMOS": "NA",
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900023,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THS7",
+  "storeName": "Hamleys - CtyCntr",
+  "date": "2026-10-01",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900024,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T2MI",
+  "storeName": "Hamleys - Phoenix Mall of Asia, Bangalore",
+  "date": "2026-10-05",
+  "score": 96,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 94,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 83,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900025,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THN2",
+  "storeName": "Hamleys - Nucleus",
+  "date": "2026-09-28",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900026,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "T2WS",
+  "storeName": "Forum Mall, Kochi",
+  "date": "2026-09-20",
+  "score": 82,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 90,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 78,
+   "L - LOST IN DEMOS": "NA",
+   "E - ENGAGING TILL EXPERIENCE": 67,
+   "Y - YOU COME FIRST": 50,
+   "S - SEEING THEM OFF": 100
+  },
+  "city": "",
+  "state": ""
+ },
+ {
+  "evalId": 900027,
+  "wave": "Wave - 8 (September - October 2026)",
+  "storeCode": "THD9",
+  "storeName": "Hamleys - Infinty, Malad",
+  "date": "2026-10-29",
+  "score": 100,
+  "sections": {
+   "H - HAMLEYS FIRST IMPRESSION": 100,
+   "A - APPROACHING RIGHT": 100,
+   "M - MEETING THY NEEDS": 100,
+   "L - LOST IN DEMOS": 100,
+   "E - ENGAGING TILL EXPERIENCE": 100,
+   "Y - YOU COME FIRST": 100,
    "S - SEEING THEM OFF": 100
   },
   "city": "",
